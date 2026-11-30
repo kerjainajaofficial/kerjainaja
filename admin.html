@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembuat Invoice – KerjainAja</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1740;--mut:#6b6890;--pur:#5b2fc9;--pur2:#3d1e94;--soft:#f1edfb;--line:#ddd7f1;--bg:#f7f5fc;--ok:#1a8f5b}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--pur2);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:18px;font-weight:800}
+#conn{opacity:.75;font-size:13px;margin-right:10px}
+.logo{display:inline-flex;align-items:center;gap:10px}
+[hidden]{display:none!important}
+#login{position:fixed;inset:0;z-index:50;background:var(--pur2);display:flex;align-items:center;justify-content:center;padding:20px}
+#login .box{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:380px}
+#login .logo{font-size:22px;font-weight:800;margin-bottom:8px;color:var(--pur2)}
+#login .logo .lgo rect{fill:var(--pur)}#login .logo .lgo path{fill:#fff}
+#lgMsg{font-size:12.5px;color:#c0392b;min-height:18px;margin-top:8px}
+.brand .lgo{vertical-align:middle;margin-right:6px}
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;padding:20px;max-width:1280px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;font-weight:800}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px;font-weight:500}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pur);outline-offset:1px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--pur);color:#fff}
+button.sec{background:var(--soft);color:var(--pur2)}
+button.del{background:none;color:#c0392b;padding:2px 8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fcfbff}
+.item .hint{font-size:11.5px;color:var(--mut);margin-top:3px}
+.item .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item .top b{font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#status{font-size:12.5px;margin-top:8px;min-height:18px}
+#status.ok{color:var(--ok)}#status.err{color:#c0392b}
+table.hist{width:100%;border-collapse:collapse;font-size:12.5px}
+table.hist td,table.hist th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+/* Invoice */
+#inv{background:#fff;border-radius:6px;box-shadow:0 8px 30px rgba(40,20,100,.15);overflow:hidden;max-width:760px;margin:auto;color:#222}
+.ih{background:var(--pur);color:#fff;padding:26px 30px 70px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.ih h1{margin:0;font-size:40px;font-weight:800;letter-spacing:1px;opacity:.9}
+.ih .brand{font-size:22px;font-weight:800}
+.ih small{display:block;opacity:.85;font-size:12px}
+.ih .to{margin-top:18px;font-size:13px}.ih .to b{font-size:17px;display:block}
+.ih .meta{text-align:right;font-size:13px}
+.tb{margin:-40px 24px 0;background:#f3f1f8;border-radius:16px;box-shadow:0 3px 8px rgba(0,0,0,.12);display:grid;grid-template-columns:1fr 110px 50px 120px;padding:14px 18px;font-weight:800;font-size:13px;position:relative}
+.tb div:not(:first-child){text-align:right}
+.lines{padding:10px 42px}
+.ln{display:grid;grid-template-columns:1fr 110px 50px 120px;padding:7px 0;font-size:13px;gap:4px}
+.ln div:not(:first-child){text-align:right}
+.ln small{display:block;color:#777;font-size:11px}
+.tot{margin:0 42px;border-top:1.5px solid #999;padding-top:10px;display:flex;justify-content:flex-end}
+.tot table{font-size:13px}.tot td{padding:2px 8px}.tot td:last-child{text-align:right}
+.tot .g td{background:var(--pur);color:#fff;font-weight:800;border-radius:8px;padding:6px 12px}
+.ib{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:12px 42px 20px;font-size:12.5px}
+.ib h4{margin:0 0 4px;font-size:13px}
+.ib pre{margin:0;font:inherit;white-space:pre-wrap}
+.sign{text-align:center}
+.stamp{display:inline-block;border:2px solid;border-radius:6px;padding:2px 12px;font-weight:800;transform:rotate(-6deg);margin-bottom:6px}
+.stamp.l{color:var(--ok)}.stamp.b{color:#c0392b}
+.thx{background:var(--pur);color:#fff;text-align:center;padding:12px;font-weight:800;margin:0 120px;border-radius:20px 20px 0 0}
+@media(max-width:600px){.ih h1{font-size:28px}.tb,.ln{grid-template-columns:1fr 80px 34px 86px;font-size:11px}.lines,.tot,.ib{padding-left:16px;padding-right:16px;margin-left:0;margin-right:0}.tb{margin:-40px 10px 0}.ib{grid-template-columns:1fr}.thx{margin:0 30px}}
+@page{margin:0}
+@media print{html,body{margin:0;background:#fff}header,.form,.noprint,#login{display:none!important}.wrap{display:block;padding:0;margin:0;max-width:none}#inv{box-shadow:none;border-radius:0;width:760px;max-width:none;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div id="login"><div class="box"><div class="logo"><svg class="lgo" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M8 11h9c1.7 0 3 1.3 3 3v15c0-1.2-1-2-2-2H8zM32 11h-9c-1.7 0-3 1.3-3 3v15c0 -1.2 1-2 2-2h10z" fill="#5b2fc9"/></svg>KerjainAja</div><p style="margin:0 0 6px;color:var(--mut)">Masuk untuk membuat dan menyimpan invoice.</p><div id="lgUrlBox"><label>URL Web App Apps Script</label><input id="lgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div><label>Kata sandi</label><input id="lgPass" type="password" autocomplete="current-password"><div class="row"><button id="lgBtn">Masuk</button></div><div id="lgMsg" role="alert"></div></div></div>
+<header><div class="logo"><svg class="lgo" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M8 11h9c1.7 0 3 1.3 3 3v15c0-1.2-1-2-2-2H8zM32 11h-9c-1.7 0-3 1.3-3 3v15c0 -1.2 1-2 2-2h10z" fill="#5b2fc9"/></svg><b>KerjainAja · Pembuat Invoice</b></div><div><span id="conn">Spreadsheet belum terhubung</span><button class="sec" id="logout">Keluar</button></div></header>
+<div class="wrap">
+<div class="form noprint">
+  <div class="panel">
+    <h2>Pesanan masuk</h2>
+    <div class="r2"><button class="sec" id="loadOrders">Muat pesanan</button>
+    <select id="ordFilter" aria-label="Saring pesanan"><option value="aktif">Aktif (belum selesai)</option><option value="semua">Semua</option><option>Baru</option><option>Dikonfirmasi</option><option>Dikerjakan</option><option>Selesai</option><option>Invoice dibuat</option><option>Dibatalkan</option></select></div>
+    <input id="ordSearch" placeholder="Cari nama, nomor pesanan, atau WhatsApp" aria-label="Cari pesanan" style="margin-top:8px">
+    <div id="ordSum" class="row"></div>
+    <div id="orders" style="margin-top:10px"></div>
+  </div>
+  <div class="panel" id="tmPanel" hidden>
+    <h2>Testimoni pelanggan</h2>
+    <div class="r2"><button class="sec" id="loadTm">Muat testimoni</button><select id="tmFilter" aria-label="Saring testimoni"><option>Menunggu</option><option value="semua">Semua</option><option>Tampil</option><option>Disembunyikan</option></select></div>
+    <div id="tmList" style="margin-top:10px"></div>
+  </div>
+  <div class="panel">
+    <h2>Pelanggan</h2>
+    <label>Nama</label><input id="cName" placeholder="Nama pelanggan">
+    <div class="r2"><div><label>No. WhatsApp</label><input id="cWa"></div><div><label>Email</label><input id="cEmail"></div></div>
+    <label>Alamat</label><input id="cAddr">
+    <div class="r2"><div><label>No. invoice</label><input id="invNo"></div><div><label>Tanggal pemesanan</label><input type="date" id="invDate"></div></div>
+  </div>
+  <div class="panel">
+    <h2>Layanan</h2>
+    <div id="items"></div>
+    <select id="addSel"></select>
+    <div class="row"><button id="addBtn">Tambah layanan</button><button class="sec" id="addCustom">Item bebas</button></div>
+  </div>
+  <div class="panel">
+    <h2>Pembayaran</h2>
+    <div class="r2"><div><label>Diskon (Rp)</label><input type="number" id="disc" min="0" value="0"></div>
+    <div><label>Status</label><select id="stat"><option>Belum Lunas</option><option>Lunas</option></select></div></div>
+    <label>Metode pembayaran</label><textarea id="pay" rows="4">Via Bank
+BCA 000-000-0000 a.n KerjainAja
+Via e-wallet (Dana, OVO, ShopeePay)
+0812-0000-0000 a.n KerjainAja</textarea>
+    <label>Syarat dan ketentuan</label><textarea id="terms" rows="3">- Pembayaran maksimal 2 hari setelah invoice terbit.
+- Revisi mengikuti kesepakatan awal.
+- Berikan rating yang baik.</textarea>
+    <label>Nama kasir / penerbit</label><input id="cashier" value="KerjainAja">
+  </div>
+  <div class="panel">
+    <h2>Google Spreadsheet</h2>
+    <div id="urlBox"><label>URL Web App Apps Script</label><input id="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div class="row"><button id="save">Simpan ke Spreadsheet</button><button class="sec" id="print">Cetak / PDF</button><button class="sec" id="sendWa">Kirim via WhatsApp</button><button class="sec" id="new">Invoice baru</button></div>
+    <div id="status"></div>
+  </div>
+  <div class="panel">
+    <h2>Riwayat dan rekap bulanan</h2>
+    <button class="sec" id="loadHist">Muat riwayat dan rekap</button>
+    <table class="hist" id="hist" style="margin-top:10px"></table>
+    <h2 style="margin-top:16px">Rekap pendapatan per bulan</h2>
+    <table class="hist" id="rekap"></table>
+    <h2 style="margin-top:16px">Layanan terlaris</h2>
+    <table class="hist" id="rekapLay"></table>
+  </div>
+</div>
+<div><div id="inv"></div></div>
+</div>
+<script>
+// Tempel URL Web App (berakhiran /exec) di antara tanda kutip agar login cukup dengan kata sandi.
+const APP_URL="https://script.google.com/macros/s/AKfycbyW2f0VlCpwpDsoS7EPkQWQ_AO8mLwnwONODxjvbUGOia-6ECuoLfhn0I29x8yLCvpG/exec";
+// URL Web App spreadsheet TESTIMONI (kosong = panel testimoni disembunyikan). Kata sandinya harus sama dengan kata sandi login.
+const TESTI_URL="https://script.google.com/macros/s/AKfycby6Iu7UtleZr1Ory13VUnYVYQGzDRJKw6RZ0Uxq5d_NuIgt8XjkkzmQAcnU3uckp8Uh/exec";
+// Katalog dari daftar harga: [kategori, nama, min, max, bisa prioritas, "mulai" saja]
+const CAT=[
+["Tugas Sekolah","Tugas ringan",25000,40000,1],["Tugas Sekolah","Tugas sedang",40000,65000,1],["Tugas Sekolah","Tugas sulit/analisis",65000,100000,1],
+["Tugas Kuliah","Resume/rangkuman",40000,75000,1],["Tugas Kuliah","Makalah",100000,200000,1],["Tugas Kuliah","Artikel",100000,200000,1],["Tugas Kuliah","Analisis/studi kasus",75000,175000,1],["Tugas Kuliah","Tugas presentasi",75000,150000,1],
+["Laporan","Laporan sederhana",100000,0,0],["Laporan","Laporan PKL/magang",250000,0,0],["Laporan","Laporan praktikum",75000,0,0],["Laporan","Laporan kegiatan",150000,0,0],
+["Administrasi Dokumen","Penomoran halaman",15000,25000,1],["Administrasi Dokumen","Merapikan format dokumen",25000,75000,1],["Administrasi Dokumen","Pembuatan daftar isi",15000,25000,1],["Administrasi Dokumen","Pembuatan daftar gambar",15000,25000,1],["Administrasi Dokumen","Pembuatan daftar tabel",15000,25000,1],["Administrasi Dokumen","Pembuatan daftar lampiran",15000,25000,1],["Administrasi Dokumen","Penyusunan daftar pustaka",30000,75000,1],
+["Skripsi/Tugas Akhir","Konsultasi dan pendampingan revisi",150000,300000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 1",300000,500000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 2",350000,600000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 3",300000,500000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 4",300000,500000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 5",200000,350000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 6",200000,350000,0],["Skripsi/Tugas Akhir","Penyuntingan abstrak",75000,125000,1]
+];
+const PRIO={normal:["Normal",0],express:["Express 24 jam (+25%)",.25],kilat:["Kilat 12 jam (+50%)",.5]};
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items=[],uid=0,curOrder="";
+
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+function init(){
+  $("addSel").innerHTML=CAT.map((c,i)=>`<option value="${i}">${c[0]} – ${c[1]}</option>`).join("");
+  $("url").value=lsGet("scriptUrl")||"";
+  newInvoice();updConn();
+}
+function newInvoice(){
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  $("invDate").value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+  $("invNo").value=`INV-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(100+Math.random()*900)}`;
+  ["cName","cWa","cEmail","cAddr"].forEach(i=>$(i).value="");
+  $("disc").value=0;$("stat").value="Belum Lunas";items=[];curOrder="";render();
+}
+function addItem(c){
+  const it=c?{id:++uid,name:c[1],cat:c[0],price:c[2],min:c[2],max:c[3],elig:c[4],qty:1,prio:"normal"}:{id:++uid,name:"Layanan lainnya",cat:"Kustom",price:0,min:0,max:0,elig:0,qty:1,prio:"normal",custom:1};
+  items.push(it);render();
+}
+const calc=it=>{const m=PRIO[it.prio][1];const unit=it.price*(1+m);return{unit,total:unit*it.qty}};
+function totals(){const sub=items.reduce((s,i)=>s+calc(i).total,0);const d=Math.min(+$("disc").value||0,sub);return{sub,d,tot:sub-d}}
+
+function renderItems(){
+  $("items").innerHTML=items.length?items.map(it=>`<div class="item" data-id="${it.id}">
+  <div class="top"><b>${esc(it.cat)}</b><button class="del" data-del="${it.id}" aria-label="Hapus">Hapus</button></div>
+  <label>Deskripsi</label><input data-f="name" value="${esc(it.name)}">
+  <div class="r2"><div><label>Harga (Rp)</label><input type="number" min="0" data-f="price" value="${it.price}"></div>
+  <div><label>Jumlah</label><input type="number" min="1" data-f="qty" value="${it.qty}"></div></div>
+  ${it.elig?`<label>Prioritas</label><select data-f="prio">${Object.entries(PRIO).map(([k,v])=>`<option value="${k}"${it.prio===k?" selected":""}>${v[0]}</option>`).join("")}</select>`:""}
+  <div class="hint">${it.max?`Kisaran harga: ${rp(it.min)} – ${rp(it.max)}`:it.min?`Harga mulai ${rp(it.min)}`:""}${!it.elig&&!it.custom?" · tidak berlaku layanan prioritas":""}</div></div>`).join(""):'<p style="color:var(--mut);margin:0 0 10px">Belum ada layanan. Pilih dari daftar harga di bawah.</p>';
+}
+function renderInvoice(){
+  const t=totals(),dt=new Date($("invDate").value);
+  const ds=isNaN(dt)?"":dt.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+  const lunas=$("stat").value==="Lunas";
+  $("inv").innerHTML=`<div class="ih"><div><div class="brand">${LOGO}KerjainAja</div><small>Profesional · Rapi · Teliti · Tepat Waktu</small>
+  <div class="to">Invoice ke<b>${esc($("cName").value)||"—"}</b>${$("cWa").value?"No. WA: "+esc($("cWa").value)+"<br>":""}${$("cEmail").value?"E-mail: "+esc($("cEmail").value)+"<br>":""}${$("cAddr").value?"Alamat: "+esc($("cAddr").value):""}</div></div>
+  <div class="meta"><h1>INVOICE</h1>No. Invoice: <b>${esc($("invNo").value)}</b><br>Tanggal pemesanan: <b>${ds}</b></div></div>
+  <div class="tb"><div>DESKRIPSI LAYANAN</div><div>HARGA</div><div>QTY</div><div>TOTAL</div></div>
+  <div class="lines">${items.map((it,i)=>{const c=calc(it);return`<div class="ln"><div>${i+1}. ${esc(it.name)}${it.prio!=="normal"?`<small>${PRIO[it.prio][0]}</small>`:""}</div><div>${rp(c.unit)}</div><div>${it.qty}</div><div>${rp(c.total)}</div></div>`}).join("")||'<div class="ln"><div style="color:#999">Belum ada layanan</div></div>'}</div>
+  <div class="tot"><table><tr><td>Subtotal</td><td>${rp(t.sub)}</td></tr><tr><td>Diskon</td><td>- ${rp(t.d)}</td></tr><tr class="g"><td>Total</td><td>${rp(t.tot)}</td></tr></table></div>
+  <div class="ib"><div><h4>METODE PEMBAYARAN</h4><pre>${esc($("pay").value)}</pre><h4 style="margin-top:12px">SYARAT DAN KETENTUAN</h4><pre>${esc($("terms").value)}</pre></div>
+  <div class="sign"><div class="stamp ${lunas?"l":"b"}">${$("stat").value.toUpperCase()}</div><br><br><br><b>${esc($("cashier").value)}</b></div></div>
+  <div class="thx">TERIMA KASIH ATAS PESANAN ANDA!</div>`;
+}
+function render(){renderItems();renderInvoice()}
+function setStatus(m,c){const s=$("status");s.textContent=m;s.className=c||""}
+function updConn(){$("conn").textContent=$("url").value?"Spreadsheet terhubung":"Spreadsheet belum terhubung"}
+
+$("addBtn").onclick=()=>addItem(CAT[$("addSel").value]);
+$("addCustom").onclick=()=>addItem(null);
+$("items").addEventListener("input",e=>{
+  const row=e.target.closest(".item");if(!row||!e.target.dataset.f)return;
+  const it=items.find(i=>i.id==row.dataset.id),f=e.target.dataset.f;
+  it[f]=(f==="name"||f==="prio")?e.target.value:Math.max(f==="qty"?1:0,+e.target.value||0);renderInvoice();
+});
+$("items").addEventListener("click",e=>{const d=e.target.dataset.del;if(d){items=items.filter(i=>i.id!=d);render()}});
+document.querySelector(".form").addEventListener("input",e=>{if(!e.target.closest("#items")&&e.target.id!=="url")renderInvoice()});
+$("url").addEventListener("change",()=>{lsSet("scriptUrl",$("url").value.trim());updConn()});
+$("sendWa").onclick=()=>{
+  let n=$("cWa").value.replace(/\D/g,"");
+  if(!n)return setStatus("Isi nomor WhatsApp pelanggan.","err");
+  if(n.startsWith("0"))n="62"+n.slice(1);
+  if(!items.length)return setStatus("Tambahkan layanan terlebih dahulu.","err");
+  const t=totals();
+  const lines=items.map(i=>`- ${i.name} x${i.qty}${i.prio!=="normal"?" ("+PRIO[i.prio][0]+")":""}: ${rp(calc(i).total)}`).join("\n");
+  const msg=`Halo ${$("cName").value||"Kak"}, berikut invoice ${$("invNo").value} dari KerjainAja:\n\n${lines}\n\nTotal: ${rp(t.tot)} (${$("stat").value})\n\nPembayaran:\n${$("pay").value}\n\nTerima kasih sudah memesan.`;
+  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(msg),"_blank");
+  setStatus("WhatsApp dibuka. Lampirkan PDF invoice secara manual (Cetak / PDF lalu Save).","ok");
+};
+$("print").onclick=()=>{
+  // Ukuran kertas PDF disesuaikan dengan lebar dan tinggi invoice
+  const inv=$("inv"),keep=inv.style.cssText;
+  inv.style.cssText="width:760px;max-width:none;position:absolute;left:-9999px;top:0;margin:0";
+  const h=Math.ceil(inv.getBoundingClientRect().height)+1;
+  inv.style.cssText=keep;
+  let st=$("pgSize");if(!st){st=document.createElement("style");st.id="pgSize";document.head.appendChild(st)}
+  st.textContent="@page{size:760px "+h+"px;margin:0}";
+  window.print();
+};
+$("new").onclick=newInvoice;
+
+$("save").onclick=async()=>{
+  const url=$("url").value.trim();
+  if(!url)return setStatus("Isi URL Web App Apps Script terlebih dahulu.","err");
+  if(!$("cName").value.trim()||!items.length)return setStatus("Isi nama pelanggan dan minimal satu layanan.","err");
+  const t=totals();
+  const data={noInvoice:$("invNo").value,tanggal:$("invDate").value,nama:$("cName").value,wa:$("cWa").value,email:$("cEmail").value,alamat:$("cAddr").value,
+    layanan:items.map(i=>`${i.name} x${i.qty}${i.prio!=="normal"?" ("+PRIO[i.prio][0]+")":""}`).join("; "),
+    subtotal:t.sub,diskon:t.d,total:t.tot,status:$("stat").value,pass:PASS};
+  setStatus("Menyimpan…");
+  try{
+    await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
+    if(curOrder){await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"statusPesanan",idPesanan:curOrder,status:"Invoice dibuat",pass:PASS})});curOrder=""}
+    setStatus("Terkirim ke Spreadsheet. Cek tab “Invoice” untuk memastikan baris baru muncul.","ok");
+  }catch(e){setStatus("Gagal mengirim: periksa URL dan koneksi.","err")}
+};
+const LOGO=`<svg class="lgo" viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M8 11h9c1.7 0 3 1.3 3 3v15c0-1.2-1-2-2-2H8zM32 11h-9c-1.7 0-3 1.3-3 3v15c0 -1.2 1-2 2-2h10z" fill="#5b2fc9"/></svg>`;
+async function api(a){const r=await fetch($("url").value.trim()+"?action="+a+"&pass="+encodeURIComponent(PASS));return r.json()}
+function bulan(m){return new Date(m+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})}
+function showRekap(rows){
+  const m={};
+  rows.forEach(x=>{const k=String(x.tanggal).slice(0,7);if(!/^\d{4}-\d\d$/.test(k))return;const o=m[k]||(m[k]={n:0,l:0,b:0});o.n++;if(x.status==="Lunas")o.l+=+x.total||0;else o.b+=+x.total||0});
+  const ks=Object.keys(m).sort().reverse();
+  $("rekap").innerHTML="<tr><th>Bulan</th><th>Inv.</th><th>Lunas</th><th>Belum lunas</th></tr>"+(ks.map(k=>`<tr><td>${bulan(k)}</td><td>${m[k].n}</td><td>${rp(m[k].l)}</td><td>${rp(m[k].b)}</td></tr>`).join("")||'<tr><td colspan="4">Belum ada data.</td></tr>');
+}
+function showLay(rows){
+  const lay={};
+  rows.forEach(x=>String(x.layanan||"").split("; ").forEach(p=>{const q=p.match(/^(.*) x(\d+)(?: \(.*\))?$/);if(!q)return;const o=lay[q[1]]||(lay[q[1]]={q:0,n:0});o.q+=+q[2];o.n++}));
+  const ls=Object.entries(lay).sort((a,b)=>b[1].q-a[1].q).slice(0,10);
+  $("rekapLay").innerHTML="<tr><th>Layanan</th><th>Jumlah</th><th>Invoice</th></tr>"+(ls.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.q}</td><td>${v.n}</td></tr>`).join("")||'<tr><td colspan="3">Belum ada data.</td></tr>');
+}
+$("loadHist").onclick=async()=>{
+  if(!$("url").value.trim())return setStatus("Isi URL Web App terlebih dahulu.","err");
+  setStatus("Memuat…");
+  try{
+    const rows=await api("list");if(!Array.isArray(rows))throw 0;
+    $("hist").innerHTML="<tr><th>No.</th><th>Nama</th><th>Total</th><th>Status</th></tr>"+rows.slice(-15).reverse().map(x=>`<tr><td>${esc(x.noInvoice)}</td><td>${esc(x.nama)}</td><td>${rp(+x.total||0)}</td><td>${esc(x.status)}</td></tr>`).join("");
+    showRekap(rows);showLay(rows);setStatus("Riwayat dan rekap dimuat.","ok");
+  }catch(e){setStatus("Gagal memuat. Periksa URL, kata sandi, dan akses Web App (Anyone).","err")}
+};
+let ORD=[];
+function parseItems(str){
+  return String(str).split("; ").map(p=>{
+    const m=p.match(/^(.*) x(\d+)(?: \((.*)\))?$/);if(!m)return null;
+    const name=m[1],qty=+m[2],c=CAT.find(c=>c[1]===name),lb=m[3]||"";
+    const prio=/Kilat/.test(lb)?"kilat":/Express/.test(lb)?"express":"normal";
+    return c?{id:++uid,name,cat:c[0],price:c[2],min:c[2],max:c[3],elig:c[4],qty,prio:c[4]?prio:"normal"}
+            :{id:++uid,name,cat:"Kustom",price:0,min:0,max:0,elig:0,qty,prio:"normal",custom:1};
+  }).filter(Boolean);
+}
+const isDone=t=>/^(Selesai|Dibatalkan)$/.test(String(t));
+function dlBadge(o){
+  if(!o.deadline||isDone(o.status))return"";
+  const t=new Date();t.setHours(0,0,0,0);
+  const n=Math.round((new Date(o.deadline+"T00:00:00")-t)/864e5);
+  if(isNaN(n))return"";
+  return n<0?` · <b style="color:#c0392b">Terlambat ${-n} hari</b>`:n===0?` · <b style="color:#c0392b">Batas hari ini</b>`:n<=2?` · <b style="color:#c27803">Tinggal ${n} hari</b>`:"";
+}
+function renderOrders(){
+  const f=$("ordFilter").value,cnt={};
+  ORD.forEach(o=>cnt[o.status]=(cnt[o.status]||0)+1);
+  $("ordSum").innerHTML=Object.entries(cnt).map(([k,v])=>`<button class="sec" data-flt="${esc(k)}" style="padding:4px 10px;font-size:12px">${esc(k)} ${v}</button>`).join("");
+  let list=ORD.filter(o=>f==="semua"||(f==="aktif"?!isDone(o.status):o.status===f));
+  const q=$("ordSearch").value.trim().toLowerCase();
+  if(q)list=list.filter(o=>[o.nama,o.idPesanan,o.wa].join(" ").toLowerCase().includes(q));
+  if(f==="aktif")list=[...list].sort((a,b)=>String(a.deadline||"9").localeCompare(String(b.deadline||"9")));
+  list=list.slice(0,30);
+  $("orders").innerHTML=list.length?list.map(o=>`<div class="item"><div class="top"><b>${esc(o.nama)}</b><select data-st="${esc(o.idPesanan)}" aria-label="Status pesanan" style="width:auto;padding:4px 8px;font-size:12px">${(STAT.includes(o.status)?STAT:[o.status,...STAT]).map(x=>`<option${o.status===x?" selected":""}>${esc(x)}</option>`).join("")}</select></div>
+    <div class="hint">${esc(o.idPesanan)} · batas ${esc(o.deadline)}${dlBadge(o)}</div><div class="hint">${esc(o.layanan)}</div>
+    <div class="row"><button class="sec" data-ord="${o._i}">Buat invoice</button>${o.status==="Selesai"?`<button class="sec" data-tm="${o._i}">Minta testimoni</button>`:""}</div></div>`).join(""):'<p style="color:var(--mut);margin:0">Tidak ada pesanan pada pilihan ini.</p>';
+}
+$("ordFilter").onchange=renderOrders;
+$("ordSearch").oninput=renderOrders;
+$("ordSum").addEventListener("click",e=>{const k=e.target.dataset.flt;if(!k)return;$("ordFilter").value=k;if($("ordFilter").selectedIndex<0)$("ordFilter").value="semua";renderOrders()});
+$("loadOrders").onclick=async()=>{
+  if(!$("url").value.trim())return setStatus("Isi URL Web App terlebih dahulu.","err");
+  setStatus("Memuat pesanan…");
+  try{
+    const rows=await api("orders");if(!Array.isArray(rows))throw 0;
+    ORD=rows.map((r,i)=>({...r,_i:i})).reverse();renderOrders();
+    setStatus("Pesanan dimuat.","ok");
+  }catch(e){setStatus("Gagal memuat pesanan. Periksa URL, kata sandi, dan deploy versi terbaru Apps Script.","err")}
+};
+$("orders").addEventListener("click",e=>{
+  const i=e.target.dataset.ord;if(i===undefined)return;
+  const o=ORD.find(x=>x._i==i);if(!o)return;
+  newInvoice();
+  $("cName").value=o.nama||"";$("cWa").value=o.wa||"";$("cEmail").value=o.email||"";$("cAddr").value=o.instansi||"";
+  items=parseItems(o.layanan);curOrder=String(o.idPesanan);render();
+  setStatus("Pesanan "+o.idPesanan+" dimuat. Periksa harga setiap layanan, lalu simpan.","ok");
+  $("inv").scrollIntoView({behavior:"smooth",block:"start"});
+});
+const STAT=["Baru","Dikonfirmasi","Dikerjakan","Selesai","Invoice dibuat","Dibatalkan"];
+$("orders").addEventListener("change",async e=>{
+  const id=e.target.dataset.st;if(!id)return;
+  try{
+    await fetch($("url").value.trim(),{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"statusPesanan",idPesanan:id,status:e.target.value,pass:PASS})});
+    const o=ORD.find(x=>String(x.idPesanan)===id);if(o){o.status=e.target.value;renderOrders()}
+    setStatus("Status "+id+" diubah menjadi “"+e.target.value+"”. Cek tab Pesanan untuk memastikan.","ok");
+  }catch(err){setStatus("Gagal mengubah status. Periksa koneksi.","err")}
+});
+$("orders").addEventListener("click",e=>{
+  const i=e.target.dataset.tm;if(i===undefined)return;
+  const o=ORD.find(x=>x._i==i);if(!o)return;
+  let n=String(o.wa||"").replace(/\D/g,"");if(n.startsWith("0"))n="62"+n.slice(1);
+  if(!n)return setStatus("Nomor WhatsApp pelanggan kosong.","err");
+  const link=new URL("testimoni.html?id="+encodeURIComponent(o.idPesanan),location.href).href;
+  const msg=`Halo ${o.nama}, terima kasih sudah memakai KerjainAja. Kalau berkenan, boleh ceritakan pengalamanmu dan beri bintang lewat link ini: ${link}`;
+  window.open("https://wa.me/"+n+"?text="+encodeURIComponent(msg),"_blank");
+});
+let TM=[];
+const bintang=n=>"★".repeat(n)+"☆".repeat(5-n);
+function renderTm(){
+  const f=$("tmFilter").value,list=TM.filter(t=>f==="semua"||t.status===f);
+  $("tmList").innerHTML=list.length?list.map(t=>`<div class="item"><div class="top"><b>${esc(t.nama)}</b><span style="color:#f5a400;letter-spacing:1px">${bintang(Math.max(0,Math.min(5,+t.rating||0)))}</span></div>
+  <div class="hint">${esc(t.layanan)} · ${esc(t.status)}${t.noPesanan?" · "+esc(t.noPesanan):""}</div>
+  <div style="margin:6px 0;font-size:13px">${esc(t.testimoni)}</div>
+  <div class="row">${t.status!=="Tampil"?`<button data-tms="Tampil" data-r="${t.row}">Tampilkan</button>`:""}${t.status!=="Disembunyikan"?`<button class="sec" data-tms="Disembunyikan" data-r="${t.row}">Sembunyikan</button>`:""}</div></div>`).join(""):'<p style="color:var(--mut);margin:0">Tidak ada testimoni pada pilihan ini.</p>';
+}
+$("tmFilter").onchange=renderTm;
+$("loadTm").onclick=async()=>{
+  setStatus("Memuat testimoni…");
+  try{
+    const j=await (await fetch(TESTI_URL+"?action=admin&pass="+encodeURIComponent(PASS))).json();
+    if(!Array.isArray(j.items))throw 0;
+    TM=j.items;renderTm();setStatus("Testimoni dimuat.","ok");
+  }catch(e){setStatus("Gagal memuat testimoni. Periksa TESTI_URL, kata sandi, dan deploy versi terbaru.","err")}
+};
+$("tmList").addEventListener("click",async e=>{
+  const s=e.target.dataset.tms;if(!s)return;
+  const t=TM.find(x=>x.row==e.target.dataset.r);if(!t)return;
+  try{
+    await fetch(TESTI_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"status",row:t.row,nama:t.nama,status:s,pass:PASS})});
+    t.status=s;renderTm();setStatus("Testimoni "+t.nama+" diubah menjadi “"+s+"”. Cek spreadsheet testimoni untuk memastikan.","ok");
+  }catch(err){setStatus("Gagal mengubah status testimoni.","err")}
+});
+$("tmPanel").hidden=!TESTI_URL;
+let PASS="";
+async function login(){
+  const url=APP_URL||$("lgUrl").value.trim();PASS=$("lgPass").value;
+  if(!PASS)return $("lgMsg").textContent="Isi kata sandi.";if(!url)return $("lgMsg").textContent="Isi URL Web App.";
+  $("lgMsg").textContent="Memeriksa…";$("url").value=url;
+  try{
+    const j=await api("check");
+    if(!j.ok){$("lgMsg").textContent="Kata sandi salah.";return}
+    lsSet("scriptUrl",url);try{sessionStorage.setItem("pw",PASS)}catch(e){}
+    $("lgMsg").textContent="";$("login").hidden=true;updConn();
+  }catch(e){$("lgMsg").textContent="Tidak bisa terhubung. Periksa URL dan pastikan akses Web App “Anyone”."}
+}
+$("lgBtn").onclick=login;
+$("lgPass").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("logout").onclick=()=>{try{sessionStorage.removeItem("pw")}catch(e){}PASS="";$("lgPass").value="";$("login").hidden=false};
+init();
+$("lgUrl").value=APP_URL||lsGet("scriptUrl")||"";
+if(APP_URL){$("lgUrlBox").hidden=true;$("urlBox").hidden=true}
+try{const pw=sessionStorage.getItem("pw");if(pw&&$("lgUrl").value){$("lgPass").value=pw;login()}}catch(e){}
+</script>
+</body>
+</html>

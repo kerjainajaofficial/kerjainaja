@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Status Pesanan – KerjainAja</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1740;--mut:#6b6890;--pur:#5b2fc9;--pur2:#3d1e94;--soft:#f1edfb;--line:#ddd7f1;--bg:#f7f5fc;--ok:#1a8f5b;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--pur2);color:#fff;padding:22px 20px 56px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:800}
+header p{margin:6px 0 0;opacity:.85;font-size:13.5px}
+main{max-width:560px;margin:-36px auto 40px;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(40,20,100,.08)}
+h2{font-size:16px;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mut);font-size:13px;margin:0 0 6px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:500}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--ink)}
+input:focus,button:focus-visible,a.btn:focus-visible{outline:2px solid var(--pur);outline-offset:1px}
+button,a.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 16px;cursor:pointer;background:var(--pur);color:#fff;text-decoration:none;display:block;text-align:center;width:100%;margin-top:14px}
+a.btn.sec{background:var(--soft);color:var(--pur2)}
+button:disabled{opacity:.6;cursor:wait}
+#msg{color:var(--bad);font-size:13.5px;margin:10px 0 0;min-height:20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 8px;text-align:center;font-size:12px;color:var(--mut)}
+.steps div{position:relative;padding-top:26px}
+.steps div::before{content:"";position:absolute;top:6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--line);z-index:1}
+.steps div::after{content:"";position:absolute;top:12px;left:-50%;width:100%;height:2px;background:var(--line)}
+.steps div:first-child::after{display:none}
+.steps .on{color:var(--ink);font-weight:700}
+.steps .on::before,.steps .on::after{background:var(--pur)}
+.badge{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13px;background:var(--soft);color:var(--pur2)}
+.badge.done{background:#dff5ea;color:var(--ok)}.badge.bad{background:#fbe3e0;color:var(--bad)}
+ul{margin:6px 0 0;padding-left:18px}
+dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+dt{color:var(--mut)}dd{margin:0;text-align:right}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M8 11h9c1.7 0 3 1.3 3 3v15c0-1.2-1-2-2-2H8zM32 11h-9c-1.7 0-3 1.3-3 3v15c0-1.2 1-2 2-2h10z" fill="#5b2fc9"/></svg>KerjainAja</div>
+  <p>Cek status pesananmu</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Masukkan data pesanan</h2>
+    <p class="sub">Nomor pesanan ada di layar setelah kamu mengirim formulir. Nomor WhatsApp harus sama dengan yang dipakai saat memesan.</p>
+    <label for="id">Nomor pesanan</label><input id="id" placeholder="PSN-20261130-482" autocapitalize="characters" autocomplete="off">
+    <label for="wa">Nomor WhatsApp</label><input id="wa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx">
+    <div id="msg" role="alert"></div>
+    <button id="go" type="button">Cek status</button>
+  </div>
+  <div class="card" id="res" hidden>
+    <h2 id="rId"></h2>
+    <span class="badge" id="rBadge"></span>
+    <div class="steps" id="steps"></div>
+    <p id="rText" style="margin:8px 0 0"></p>
+    <dl><dt>Dipesan</dt><dd id="rDibuat"></dd><dt>Batas waktu</dt><dd id="rDl"></dd></dl>
+    <p class="sub" style="margin-top:14px">Layanan</p><ul id="rLay"></ul>
+    <a class="btn" id="tmLink" href="testimoni.html" hidden>Beri testimoni dan bintang</a>
+    <a class="btn sec" id="waLink" target="_blank" rel="noopener" hidden>Hubungi admin lewat WhatsApp</a>
+  </div>
+</main>
+<script>
+// Isi dua baris ini: URL Web App Apps Script (berakhiran /exec) dan nomor WhatsApp admin (format 628xxxxxxxxxx)
+const APP_URL="https://script.google.com/macros/s/AKfycbyW2f0VlCpwpDsoS7EPkQWQ_AO8mLwnwONODxjvbUGOia-6ECuoLfhn0I29x8yLCvpG/exec";
+const ADMIN_WA="6185137225921";
+
+const $=id=>document.getElementById(id);
+const STEPS=["Diterima","Dikonfirmasi","Dikerjakan","Selesai"];
+const INFO={
+  "Baru":[0,"Pesananmu sudah kami terima. Admin akan segera menghubungimu lewat WhatsApp."],
+  "Dikonfirmasi":[1,"Pesananmu sudah dikonfirmasi. Harga dan pembayaran sudah dibicarakan dengan admin."],
+  "Invoice dibuat":[1,"Invoice sudah dibuat dan dikirim. Silakan selesaikan pembayaran sesuai invoice."],
+  "Dikerjakan":[2,"Pesananmu sedang dikerjakan."],
+  "Selesai":[3,"Pesananmu sudah selesai. Terima kasih sudah memakai KerjainAja!"],
+  "Dibatalkan":[-1,"Pesanan ini dibatalkan. Hubungi admin kalau kamu merasa ini keliru."]
+};
+const fmt=d=>{const x=new Date(String(d).slice(0,10)+"T00:00:00");return isNaN(x)?"-":x.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})};
+function fail(m){$("msg").textContent=m}
+
+$("go").onclick=async()=>{
+  fail("");$("res").hidden=true;
+  const id=$("id").value.trim(),wa=$("wa").value.trim();
+  if(!APP_URL)return fail("Halaman ini belum dihubungkan ke spreadsheet (APP_URL kosong).");
+  if(!id||!wa)return fail("Isi nomor pesanan dan nomor WhatsApp.");
+  $("go").disabled=true;$("go").textContent="Mencari…";
+  try{
+    const r=await fetch(APP_URL+"?action=status&id="+encodeURIComponent(id)+"&wa="+encodeURIComponent(wa));
+    const j=await r.json();
+    if(!j.found)fail("Pesanan tidak ditemukan. Periksa nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.");
+    else show(j);
+  }catch(e){fail("Gagal memeriksa status. Periksa koneksi internet lalu coba lagi.")}
+  $("go").disabled=false;$("go").textContent="Cek status";
+};
+function show(j){
+  const inf=INFO[j.status]||[0,"Status pesananmu: "+j.status+"."],n=inf[0];
+  $("rId").textContent=j.id;
+  $("rBadge").textContent=j.status;$("rBadge").className="badge"+(n===3?" done":n===-1?" bad":"");
+  $("steps").innerHTML=n<0?"":STEPS.map((s,i)=>`<div class="${i<=n?"on":""}">${s}</div>`).join("");
+  $("rText").textContent=inf[1];
+  $("rDibuat").textContent=fmt(j.dibuat);$("rDl").textContent=fmt(j.deadline);
+  $("rLay").innerHTML="";
+  String(j.layanan||"").split("; ").forEach(t=>{const li=document.createElement("li");li.textContent=t;$("rLay").appendChild(li)});
+  if(ADMIN_WA){const a=$("waLink");a.href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent("Halo KerjainAja, saya ingin bertanya soal pesanan "+j.id+".");a.hidden=false}
+  const tl=$("tmLink");tl.hidden=j.status!=="Selesai";tl.href="testimoni.html?id="+encodeURIComponent(j.id);
+  $("res").hidden=false;$("res").scrollIntoView({behavior:"smooth",block:"start"});
+}
+const q=new URLSearchParams(location.search).get("id");if(q)$("id").value=q;
+$("wa").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+</script>
+</body>
+</html>

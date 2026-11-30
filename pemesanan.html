@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulir Pemesanan – KerjainAja</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1740;--mut:#6b6890;--pur:#5b2fc9;--pur2:#3d1e94;--soft:#f1edfb;--line:#ddd7f1;--bg:#f7f5fc;--ok:#1a8f5b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--pur2);color:#fff;padding:22px 20px 56px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:10px;font-size:24px;font-weight:800}
+header p{margin:6px 0 0;opacity:.85;font-size:13.5px}
+main{max-width:620px;margin:-36px auto 40px;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(40,20,100,.08)}
+h2{font-size:16px;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:500}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible,a.btn:focus-visible{outline:2px solid var(--pur);outline-offset:1px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.r2{grid-template-columns:1fr}}
+button,a.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:var(--pur);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+button.sec{background:var(--soft);color:var(--pur2)}
+button.big,a.big{width:100%;padding:14px;font-size:16px}
+button:disabled{opacity:.6;cursor:wait}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fcfbff}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.item .top b{font-size:14px}.item .top span{font-size:12px;color:var(--mut);display:block;font-weight:400}
+.del{background:none;color:#c0392b;padding:2px 8px}
+.est{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
+.est b{font-size:17px;color:var(--pur2)}
+.est small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+#msg{color:#c0392b;font-size:13.5px;margin:10px 0 0;min-height:20px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.done{text-align:center}
+.done .no{font-size:22px;font-weight:800;color:var(--pur2);margin:6px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><path d="M8 11h9c1.7 0 3 1.3 3 3v15c0-1.2-1-2-2-2H8zM32 11h-9c-1.7 0-3 1.3-3 3v15c0-1.2 1-2 2-2h10z" fill="#5b2fc9"/></svg>KerjainAja</div>
+  <p>Formulir pemesanan jasa tugas dan dokumen</p>
+</header>
+<main>
+<div id="formView">
+  <div class="card">
+    <h2>Data pemesan</h2>
+    <label for="nama">Nama lengkap</label><input id="nama" autocomplete="name">
+    <div class="r2"><div><label for="wa">No. WhatsApp</label><input id="wa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel"></div>
+    <div><label for="email">Email (opsional)</label><input id="email" type="email" autocomplete="email"></div></div>
+    <label for="instansi">Sekolah / kampus (opsional)</label><input id="instansi">
+    <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  </div>
+  <div class="card">
+    <h2>Layanan yang dipesan</h2>
+    <p class="sub">Pilih satu atau lebih layanan. Harga di bawah adalah perkiraan, harga pasti tertera di invoice.</p>
+    <div id="items"></div>
+    <select id="addSel" aria-label="Pilih layanan"></select>
+    <div style="margin-top:10px"><button class="sec" id="addBtn" type="button">Tambah layanan</button></div>
+    <div class="est" id="est"></div>
+  </div>
+  <div class="card">
+    <h2>Detail pesanan</h2>
+    <label for="deadline">Batas waktu pengumpulan</label><input id="deadline" type="date">
+    <label for="catatan">Penjelasan tugas</label><textarea id="catatan" rows="5" placeholder="Topik, jumlah halaman, format, ketentuan dari dosen atau guru, dan hal penting lainnya"></textarea>
+    <label for="linkFile">Link file pendukung (opsional)</label><input id="linkFile" type="url" placeholder="Link Google Drive, pastikan akses bisa dibuka">
+    <div id="msg" role="alert"></div>
+    <button class="big" id="send" type="button">Kirim pesanan</button>
+  </div>
+</div>
+<div id="doneView" class="card done" hidden>
+  <h2>Pesanan terkirim</h2>
+  <div class="no" id="orderNo"></div>
+  <p class="sub">Simpan nomor ini. Admin akan menghubungimu lewat WhatsApp untuk konfirmasi harga dan pembayaran.</p>
+  <a class="btn big" id="waLink" target="_blank" rel="noopener" hidden>Konfirmasi lewat WhatsApp</a>
+  <p class="sub" style="margin:12px 0 0"><a id="cekLink" href="cek-status.html">Cek status pesanan ini</a></p>
+  <div style="margin-top:10px"><button class="sec big" id="again" type="button">Buat pesanan baru</button></div>
+</div>
+</main>
+<script>
+// Isi dua baris ini: URL Web App Apps Script (berakhiran /exec) dan nomor WhatsApp admin (format 628xxxxxxxxxx)
+const APP_URL="https://script.google.com/macros/s/AKfycbyW2f0VlCpwpDsoS7EPkQWQ_AO8mLwnwONODxjvbUGOia-6ECuoLfhn0I29x8yLCvpG/exec";
+const ADMIN_WA="6285137225921";
+
+const CAT=[
+["Tugas Sekolah","Tugas ringan",25000,40000,1],["Tugas Sekolah","Tugas sedang",40000,65000,1],["Tugas Sekolah","Tugas sulit/analisis",65000,100000,1],
+["Tugas Kuliah","Resume/rangkuman",40000,75000,1],["Tugas Kuliah","Makalah",100000,200000,1],["Tugas Kuliah","Artikel",100000,200000,1],["Tugas Kuliah","Analisis/studi kasus",75000,175000,1],["Tugas Kuliah","Tugas presentasi",75000,150000,1],
+["Laporan","Laporan sederhana",100000,0,0],["Laporan","Laporan PKL/magang",250000,0,0],["Laporan","Laporan praktikum",75000,0,0],["Laporan","Laporan kegiatan",150000,0,0],
+["Administrasi Dokumen","Penomoran halaman",15000,25000,1],["Administrasi Dokumen","Merapikan format dokumen",25000,75000,1],["Administrasi Dokumen","Pembuatan daftar isi",15000,25000,1],["Administrasi Dokumen","Pembuatan daftar gambar",15000,25000,1],["Administrasi Dokumen","Pembuatan daftar tabel",15000,25000,1],["Administrasi Dokumen","Pembuatan daftar lampiran",15000,25000,1],["Administrasi Dokumen","Penyusunan daftar pustaka",30000,75000,1],
+["Skripsi/Tugas Akhir","Konsultasi dan pendampingan revisi",150000,300000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 1",300000,500000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 2",350000,600000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 3",300000,500000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 4",300000,500000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 5",200000,350000,0],["Skripsi/Tugas Akhir","Pendampingan Bab 6",200000,350000,0],["Skripsi/Tugas Akhir","Penyuntingan abstrak",75000,125000,1]
+];
+const PRIO={normal:["Normal",0],express:["Express 24 jam (+25%)",.25],kilat:["Kilat 12 jam (+50%)",.5]};
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let items=[],uid=0,order="";
+
+function range(){
+  let lo=0,hi=0,open=false;
+  items.forEach(i=>{const m=1+PRIO[i.prio][1];lo+=i.min*m*i.qty;if(i.max)hi+=i.max*m*i.qty;else{hi+=i.min*m*i.qty;open=true}});
+  return{lo,hi,open};
+}
+function render(){
+  $("items").innerHTML=items.map(i=>`<div class="item" data-id="${i.id}"><div class="top"><b>${esc(i.name)}<span>${esc(i.cat)}</span></b><button class="del" type="button" data-del="${i.id}">Hapus</button></div>
+  <div class="r2"><div><label>Jumlah</label><input type="number" min="1" max="50" data-f="qty" value="${i.qty}"></div>
+  ${i.elig?`<div><label>Kecepatan</label><select data-f="prio">${Object.entries(PRIO).map(([k,v])=>`<option value="${k}"${i.prio===k?" selected":""}>${v[0]}</option>`).join("")}</select></div>`:""}</div></div>`).join("");
+  const r=range();
+  $("est").innerHTML=items.length?`Perkiraan biaya<br><b>${r.open?"mulai "+rp(r.lo):r.lo===r.hi?rp(r.lo):rp(r.lo)+" – "+rp(r.hi)}</b><small>Harga pasti ditentukan admin setelah melihat detail tugasmu.</small>`:'<small style="margin:0">Belum ada layanan dipilih.</small>';
+}
+$("addSel").innerHTML=CAT.map((c,i)=>`<option value="${i}">${c[0]} – ${c[1]}</option>`).join("");
+$("addBtn").onclick=()=>{const c=CAT[$("addSel").value];items.push({id:++uid,cat:c[0],name:c[1],min:c[2],max:c[3],elig:c[4],qty:1,prio:"normal"});render()};
+$("items").addEventListener("input",e=>{const row=e.target.closest(".item");if(!row)return;const it=items.find(i=>i.id==row.dataset.id),f=e.target.dataset.f;if(!it||!f)return;
+  it[f]=f==="prio"?e.target.value:Math.min(50,Math.max(1,parseInt(e.target.value)||1));const r=range();render2()});
+function render2(){const a=document.activeElement,id=a&&a.closest(".item")?a.closest(".item").dataset.id:null,f=a&&a.dataset?a.dataset.f:null;render();if(id&&f){const n=document.querySelector(`.item[data-id="${id}"] [data-f="${f}"]`);if(n){n.focus();if(n.type==="number"){const v=n.value;n.value="";n.value=v}}}}
+$("items").addEventListener("click",e=>{const d=e.target.dataset.del;if(d){items=items.filter(i=>i.id!=d);render()}});
+
+function newOrder(){
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  order=`PSN-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.floor(100+Math.random()*900)}`;
+  $("deadline").min=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function fail(m){$("msg").textContent=m}
+$("send").onclick=async()=>{
+  fail("");
+  const nama=$("nama").value.trim(),wa=$("wa").value.replace(/[\s\-().]/g,""),dl=$("deadline").value;
+  if(!APP_URL)return fail("Formulir belum dihubungkan ke spreadsheet (APP_URL kosong).");
+  if(!nama)return fail("Isi nama lengkap.");
+  if(!/^(\+62|62|0)8\d{7,12}$/.test(wa))return fail("Nomor WhatsApp tidak valid. Contoh: 081234567890.");
+  if(!items.length)return fail("Pilih minimal satu layanan.");
+  if(!dl)return fail("Isi batas waktu pengumpulan.");
+  if($("linkFile").value.trim()&&!/^https?:\/\//i.test($("linkFile").value.trim()))return fail("Link file harus diawali http:// atau https://.");
+  const r=range(),layanan=items.map(i=>`${i.name} x${i.qty}${i.prio!=="normal"?" ("+PRIO[i.prio][0]+")":""}`).join("; ");
+  const data={type:"pesanan",idPesanan:order,nama,wa,email:$("email").value.trim(),instansi:$("instansi").value.trim(),layanan,
+    estMin:Math.round(r.lo),estMax:r.open?"":Math.round(r.hi),deadline:dl,catatan:$("catatan").value.trim(),linkFile:$("linkFile").value.trim(),website:$("website").value};
+  $("send").disabled=true;$("send").textContent="Mengirim…";
+  try{
+    await fetch(APP_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)});
+    $("orderNo").textContent=order;$("cekLink").href="cek-status.html?id="+encodeURIComponent(order);
+    if(ADMIN_WA){const t=`Halo KerjainAja, saya ${nama}. Saya baru mengirim pesanan nomor ${order} (${layanan}), batas waktu ${dl}. Mohon konfirmasinya.`;
+      const a=$("waLink");a.href="https://wa.me/"+ADMIN_WA+"?text="+encodeURIComponent(t);a.hidden=false}
+    $("formView").hidden=true;$("doneView").hidden=false;window.scrollTo(0,0);
+  }catch(e){fail("Gagal mengirim. Periksa koneksi internet lalu coba lagi.")}
+  $("send").disabled=false;$("send").textContent="Kirim pesanan";
+};
+$("again").onclick=()=>{["nama","wa","email","instansi","deadline","catatan","linkFile"].forEach(i=>$(i).value="");items=[];newOrder();render();$("doneView").hidden=true;$("formView").hidden=false;window.scrollTo(0,0)};
+newOrder();render();
+</script>
+</body>
+</html>
