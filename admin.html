@@ -355,9 +355,10 @@ $("loadTm").onclick=async()=>{
   setStatus("Memuat testimoni…");
   try{
     const j=await (await fetch(TESTI_URL+"?action=admin&pass="+encodeURIComponent(PASS))).json();
-    if(!Array.isArray(j.items))throw 0;
+    if(j.error==="auth")return setStatus("Kata sandi login tidak sama dengan PASSWORD di Apps Script testimoni.","err");
+    if(!Array.isArray(j.items))return setStatus("Apps Script testimoni masih versi lama. Tempel kode terbaru lalu deploy dengan New version.","err");
     TM=j.items;renderTm();setStatus("Testimoni dimuat.","ok");
-  }catch(e){setStatus("Gagal memuat testimoni. Periksa TESTI_URL, kata sandi, dan deploy versi terbaru.","err")}
+  }catch(e){setStatus("Respons tidak terbaca. Kemungkinan ada error di script (lihat menu Executions di Apps Script) atau akses Web App bukan “Anyone”.","err")}
 };
 $("tmList").addEventListener("click",async e=>{
   const s=e.target.dataset.tms;if(!s)return;
