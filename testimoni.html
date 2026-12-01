@@ -71,8 +71,8 @@ button:disabled{opacity:.6;cursor:wait}
   <select id="layanan"></select>
 
   <label for="isi">Testimoni</label>
-  <textarea id="isi" rows="5" maxlength="600" placeholder="Ceritakan pengalamanmu: hasilnya, ketepatan waktu, dan pelayanannya"></textarea>
-  <div class="cnt"><span id="n">0</span>/600</div>
+  <textarea id="isi" rows="5" maxlength="500" placeholder="Ceritakan pengalamanmu: hasilnya, ketepatan waktu, dan pelayanannya"></textarea>
+  <div class="cnt"><span id="n">0</span>/500</div>
 
   <label for="noPesanan">Nomor pesanan (opsional)</label>
   <input type="text" id="noPesanan" placeholder="PSN-20261130-482" autocapitalize="characters" autocomplete="off">
@@ -97,6 +97,7 @@ button:disabled{opacity:.6;cursor:wait}
 const TESTI_URL="https://script.google.com/macros/s/AKfycby6Iu7UtleZr1Ory13VUnYVYQGzDRJKw6RZ0Uxq5d_NuIgt8XjkkzmQAcnU3uckp8Uh/exec";
 
 const $=id=>document.getElementById(id);
+const RID=Math.random().toString(36).slice(2)+Date.now().toString(36);   // mencegah kiriman ganda
 const SVC=["Tugas sekolah","Tugas kuliah","Laporan","Administrasi dan perapian dokumen","Skripsi / tugas akhir","Lainnya"];
 const RT={1:"Kurang memuaskan",2:"Cukup",3:"Baik",4:"Sangat baik",5:"Luar biasa"};
 $("layanan").innerHTML=SVC.map(s=>`<option>${s}</option>`).join("");
@@ -116,14 +117,15 @@ $("send").onclick=async()=>{
   if(!$("setuju").checked)return fail("Centang persetujuan agar testimonimu boleh ditampilkan.");
   $("send").disabled=true;$("send").textContent="Mengirim…";
   try{
-    const r=await fetch(TESTI_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({nama,layanan:$("layanan").value,rating:rate,testimoni:isi,noPesanan:$("noPesanan").value.trim(),setuju:true,website:$("website").value})});
+    const payload={nama,layanan:$("layanan").value,rating:rate,testimoni:isi,noPesanan:$("noPesanan").value.trim(),setuju:true,website:$("website").value,rid:RID};
+    const r=await fetch(TESTI_URL+"?action=submit&d="+encodeURIComponent(JSON.stringify(payload)));
     let j=null;try{j=await r.json()}catch(x){}
     if(j&&j.ok){$("formView").hidden=true;$("doneView").hidden=false;window.scrollTo(0,0)}
-    else if(j&&j.error==="auth")fail("Testimoni tidak tersimpan: TESTI_URL mengarah ke skrip yang salah (skrip invoice), bukan skrip testimoni.")
-    else if(j)fail("Server menolak data testimoni. Periksa isian lalu coba lagi.")
+    else if(j&&j.error==="exception")fail("Server mengalami error: "+(j.detail||"tidak diketahui")+". Kirimkan pesan ini ke admin.")
+    else if(j&&j.error==="data")fail("Data belum lengkap. Periksa bintang, nama, dan isi testimoni (minimal 20 karakter).")
+    else if(j)fail("Server tidak menerima testimoni ini. Pastikan TESTI_URL mengarah ke skrip testimoni.")
     else fail("Server tidak memberi jawaban yang valid. Kemungkinan ada error di Apps Script (lihat menu Executions) atau akses Web App bukan “Anyone”.")
-  }catch(e){fail("Gagal mengirim. Periksa koneksi internet dan pastikan TESTI_URL benar. Jika sudah berulang kali, cek spreadsheet sebelum mengirim ulang.")}
+  }catch(e){fail("Tidak bisa menghubungi server. Periksa koneksi internet dan kebenaran TESTI_URL.")}
   $("send").disabled=false;$("send").textContent="Kirim testimoni";
 };
 </script>
