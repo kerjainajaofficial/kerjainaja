@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Admin KerjainAja</title>
+<title>Pembuat Invoice – KerjainAja</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1c1740;--mut:#6b6890;--pur:#5b2fc9;--pur2:#3d1e94;--soft:#f1edfb;--line:#ddd7f1;--bg:#f7f5fc;--ok:#1a8f5b}
@@ -300,6 +300,7 @@ function renderOrders(){
   list=list.slice(0,30);
   $("orders").innerHTML=list.length?list.map(o=>`<div class="item"><div class="top"><b>${esc(o.nama)}</b><select data-st="${esc(o.idPesanan)}" aria-label="Status pesanan" style="width:auto;padding:4px 8px;font-size:12px">${(STAT.includes(o.status)?STAT:[o.status,...STAT]).map(x=>`<option${o.status===x?" selected":""}>${esc(x)}</option>`).join("")}</select></div>
     <div class="hint">${esc(o.idPesanan)} · batas ${esc(o.deadline)}${dlBadge(o)}</div><div class="hint">${esc(o.layanan)}</div>${+o.tagihan>0?`<div class="hint"><b>Tagihan ${rp(+o.tagihan)}</b> · ${o.bayar==="Lunas"?"Lunas":"Belum lunas"}</div>`:""}
+    ${["Dikerjakan","Selesai"].includes(o.status)?`<div class="row" style="margin-top:8px"><input placeholder="Link Google Drive hasil pesanan" value="${esc(o.linkHasil||"")}" style="flex:1;min-width:0" aria-label="Link Google Drive hasil pesanan"><button class="sec" data-savelk="${o._i}">Simpan link</button></div>`:""}
     <div class="row"><button class="sec" data-ord="${o._i}">Buat invoice</button>${o.status==="Selesai"?`<button class="sec" data-tm="${o._i}">Minta testimoni</button>`:""}${+o.tagihan>0&&o.bayar!=="Lunas"?`<button class="sec" data-lunas="${o._i}">Tandai lunas</button>`:""}</div></div>`).join(""):'<p style="color:var(--mut);margin:0">Tidak ada pesanan pada pilihan ini.</p>';
 }
 $("ordFilter").onchange=renderOrders;
@@ -385,6 +386,16 @@ $("hist").addEventListener("click",async e=>{
     e.target.closest("tr").cells[3].textContent="Lunas";e.target.remove();
     setStatus("Invoice "+n+" ditandai Lunas. Cek tab Invoice untuk memastikan.","ok");
   }catch(err){setStatus("Gagal mengubah status invoice.","err")}
+});
+$("orders").addEventListener("click",async e=>{
+  const i=e.target.dataset.savelk;if(i===undefined)return;
+  const o=ORD.find(x=>x._i==i);if(!o)return;
+  const v=e.target.parentElement.querySelector("input").value.trim();
+  if(v&&!/^https:\/\//i.test(v))return setStatus("Link harus diawali https://","err");
+  try{
+    await fetch($("url").value.trim(),{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"statusPesanan",idPesanan:o.idPesanan,linkHasil:v,pass:PASS})});
+    o.linkHasil=v;setStatus("Link hasil untuk "+o.idPesanan+" disimpan. Cek tab Pesanan untuk memastikan.","ok");
+  }catch(err){setStatus("Gagal menyimpan link.","err")}
 });
 let PASS="";
 async function login(){
