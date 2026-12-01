@@ -42,6 +42,8 @@ dt{color:var(--mut)}dd{margin:0;text-align:right}
 .qr svg,.qr img{width:100%;height:auto;display:block}
 .paid{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:#dff5ea;color:var(--ok);font-weight:700}
 .note{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--pur2);font-size:14px}
+.hasil{margin-top:16px;padding:16px;border:2px solid var(--ok);border-radius:14px;text-align:center;background:#f3fbf7}
+.hasil h3{margin:0;font-size:15px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -76,6 +78,12 @@ dt{color:var(--mut)}dd{margin:0;text-align:right}
     </div>
     <p class="paid" id="paidMsg" hidden>Pembayaran sudah kami terima. Terima kasih!</p>
     <p class="note" id="noBill" hidden>Pesananmu sudah selesai. Rincian tagihan akan dikirim admin lewat WhatsApp.</p>
+    <div id="hasilBox" class="hasil" hidden>
+      <h3>Hasil pesananmu</h3>
+      <p class="sub" id="hasilInfo">File hasil pesanan tersedia di Google Drive.</p>
+      <a class="btn" id="hasilLink" target="_blank" rel="noopener">Buka hasil di Google Drive</a>
+      <p class="sub" id="hasilLock" hidden>Link hasil akan tampil setelah pembayaran kami konfirmasi.</p>
+    </div>
     <a class="btn" id="tmLink" href="testimoni.html" hidden>Beri testimoni dan bintang</a>
     <a class="btn sec" id="waLink" target="_blank" rel="noopener" hidden>Hubungi admin lewat WhatsApp</a>
   </div>
@@ -91,6 +99,8 @@ const ADMIN_WA="6285137225921";
 // (2) QR_IMAGE = nama file gambar QR/QRIS yang kamu unggah ke repository (nominal diketik pembeli sendiri).
 const QRIS_PAYLOAD="";
 const QR_IMAGE="qris.jpeg";
+// true = link hasil (Google Drive) baru tampil setelah pembayaran berstatus Lunas. false = tampil begitu pesanan Selesai.
+const HASIL_SETELAH_LUNAS=false;
 
 const $=id=>document.getElementById(id);
 const STEPS=["Diterima","Dikonfirmasi","Dikerjakan","Selesai"];
@@ -135,6 +145,9 @@ function show(j){
     else if(+j.tagihan>0)showPay(j);
     else $("noBill").hidden=false;
   }
+  const lk=String(j.linkHasil||""),hb=$("hasilBox");
+  hb.hidden=!(j.status==="Selesai"&&/^https:\/\//i.test(lk));
+  if(!hb.hidden){const ok=!HASIL_SETELAH_LUNAS||j.bayar==="Lunas";$("hasilLink").hidden=!ok;$("hasilInfo").hidden=!ok;$("hasilLock").hidden=ok;if(ok)$("hasilLink").href=lk}
   const tl=$("tmLink");tl.hidden=j.status!=="Selesai";tl.href="testimoni.html?id="+encodeURIComponent(j.id);
   $("res").hidden=false;$("res").scrollIntoView({behavior:"smooth",block:"start"});
 }
