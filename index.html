@@ -218,7 +218,7 @@ document.getElementById("sheet").innerHTML=PRICES.map(g=>`<div class="grp"><h3>$
 const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="bx" x="2" y="2" width="20" height="20" rx="5"/><path class="ck" d="M6 12.5l4 4 8-9"/></svg>';
 document.getElementById("todo").innerHTML=["Makalah 12 halaman","Daftar isi dan daftar pustaka","Format rapi sesuai pedoman","Dikumpulkan sebelum deadline"].map(t=>`<li>${CK}${t}</li>`).join("");
 // URL Web App dari spreadsheet TESTIMONI (terpisah dari spreadsheet invoice). Kosong = bagian testimoni disembunyikan.
-const TESTI_URL="https://script.google.com/macros/s/AKfycby6Iu7UtleZr1Ory13VUnYVYQGzDRJKw6RZ0Uxq5d_NuIgt8XjkkzmQAcnU3uckp8Uh/exec";
+const TESTI_URL="https://script.google.com/macros/s/AKfycbymJX_elhkTO7xFmgkX9DNw0_SkhpV6_roPOrl2_uxvMml2lfa6EQw6Jdyzt18OndXlQw/exec";
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 (async()=>{
   if(!TESTI_URL)return;
